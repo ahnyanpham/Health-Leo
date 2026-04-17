@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Dashboard — Diet & Fitness Tracker</title>
+<link rel="icon" type="image/png" href="/media/Health_Main.png">
+<link rel="apple-touch-icon" href="/media/Health_Main.png">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="app">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <h1>♥ HEALTH TRACKER</h1>
+    <div class="sidebar-nav">
+      <div class="nav-item active" data-view="dashboard">📊 <span data-i18n="nav.dashboard">Dashboard</span></div>
+      <div class="nav-item" data-view="calendar">📅 <span data-i18n="nav.calendar">Lịch</span></div>
+      <div class="nav-item" data-view="menu">🍽 <span data-i18n="nav.menu">Thực đơn</span></div>
+      <div class="nav-item" data-view="gym">🏋️ <span data-i18n="nav.gym">Gym</span></div>
+      <div class="nav-item" data-view="chat">💬 <span data-i18n="nav.chat">AI</span></div>
+      <div class="nav-item" data-view="settings">👤 <span data-i18n="nav.healthProfile">Hồ sơ sức khỏe</span></div>
+      <div class="nav-item nav-female-only" data-view="cycle" style="display:none">💗 <span data-i18n="nav.cycle">Chu kỳ</span></div>
+      <div class="nav-item nav-admin-only" data-view="admin" style="display:none">🛡 <span data-i18n="nav.admin">Quản lý user</span></div>
+    </div>
+    <!-- User section at bottom -->
+    <div class="sidebar-user" id="sidebar-user">
+      <button class="sidebar-user-btn" onclick="toggleUserPopup(event)" id="user-btn">
+        <div class="user-avatar" id="user-avatar-icon">?</div>
+        <div class="user-info">
+          <div class="user-name" id="user-display-name">...</div>
+          <div class="user-email" id="user-display-email"></div>
+        </div>
+        <span class="user-chevron">▲</span>
+      </button>
+      <!-- Popup menu -->
+      <div class="user-popup" id="user-popup">
+        <div class="user-popup-header" id="popup-email-header"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="4035332532002538212d302c256e232f2d">[email&#160;protected]</a></div>
+        <div class="user-popup-item" onclick="openSettings()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="item-label" data-i18n="nav.settings">Cài đặt</span>
+        </div>
+        <div class="popup-divider"></div>
+        <div class="user-popup-item danger" onclick="doLogout()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span class="item-label" data-i18n="user.logout">Đăng xuất</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Settings Modal (Claude-style) -->
+  <div class="settings-modal-bg" id="settings-modal-bg" onclick="if(event.target===this)closeSettingsModal()">
+    <div class="settings-modal">
+      <!-- Left sidebar -->
+      <aside class="sm-sidebar">
+        <div class="sm-sidebar-title" data-i18n="settings.title">Cài đặt</div>
+        <div class="sm-nav-item active" data-spanel="general" onclick="switchSettingsPanel('general')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.5 9.5 8 10 4.5-.5 8-5 8-10V6z"/></svg>
+          <span data-i18n="settings.general">Chung</span>
+        </div>
+        <div class="sm-nav-item" data-spanel="profile" onclick="switchSettingsPanel('profile')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+          <span data-i18n="settings.profile">Hồ sơ</span>
+        </div>
+        <div class="sm-nav-item" data-spanel="data" onclick="switchSettingsPanel('data')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+          <span data-i18n="settings.data">Dữ liệu</span>
+        </div>
+        <div class="sm-nav-item" data-spanel="about" onclick="switchSettingsPanel('about')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span data-i18n="settings.about">Về ứng dụng</span>
+        </div>
+      </aside>
+
+      <!-- Right content -->
+      <section class="sm-content">
+        <div class="sm-content-header">
+          <button class="sm-close" onclick="closeSettingsModal()" aria-label="Close">×</button>
+        </div>
+
+        <!-- GENERAL panel -->
+        <div class="sm-panel active" id="spanel-general">
+          <div class="sm-section-title" data-i18n="settings.theme">Giao diện</div>
+          <div class="sm-theme-grid">
+            <div class="sm-theme-card" data-theme-opt="light" onclick="setTheme('light')">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+              <span data-i18n="theme.light">Sáng</span>
+            </div>
+            <div class="sm-theme-card" data-theme-opt="dark" onclick="setTheme('dark')">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <span data-i18n="theme.dark">Tối</span>
+            </div>
+            <div class="sm-theme-card active" data-theme-opt="system" onclick="setTheme('system')">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              <span data-i18n="theme.system">Hệ thống</span>
+            </div>
+          </div>
+
+          <div class="sm-row" style="margin-top: 18px;">
+            <div>
+              <div class="sm-row-label" data-i18n="settings.language">Ngôn ngữ</div>
+              <div class="sm-row-desc" data-i18n="settings.language.desc">Ngôn ngữ hiển thị trong toàn bộ ứng dụng</div>
+            </div>
+            <div class="sm-select">
+              <button class="sm-select-btn" id="lang-select-btn" onclick="toggleLangSelect(event)">
+                <span id="lang-select-label">Tiếng Việt</span>
+                <span style="font-size:10px;">▾</span>
+              </button>
+              <div class="sm-select-menu" id="lang-select-menu">
+                <div class="sm-select-opt active" data-lang-opt="vi" onclick="setLanguage('vi')"><span>Tiếng Việt</span><span class="check">✓</span></div>
+                <div class="sm-select-opt" data-lang-opt="en" onclick="setLanguage('en')"><span>English</span><span class="check" style="display:none">✓</span></div>
+                <div class="sm-select-opt" data-lang-opt="zh" onclick="setLanguage('zh')"><span>中文</span><span class="check" style="display:none">✓</span></div>
+                <div class="sm-select-opt" data-lang-opt="ja" onclick="setLanguage('ja')"><span>日本語</span><span class="check" style="display:none">✓</span></div>
+                <div class="sm-select-opt" data-lang-opt="ko" onclick="setLanguage('ko')"><span>한국어</span><span class="check" style="display:none">✓</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROFILE panel -->
+        <div class="sm-panel" id="spanel-profile">
+          <div class="sm-section-title" data-i18n="settings.account">Tài khoản</div>
+          <div class="sm-field"><label data-i18n="profile.displayName">Tên hiển thị</label><input type="text" id="sm-full-name" placeholder="Họ và tên"></div>
+          <div class="sm-field"><label>Email</label><input type="email" id="sm-email" placeholder="email@example.com"></div>
+          <div class="sm-actions">
+            <button class="sm-btn-primary" onclick="saveProfileSettings()" data-i18n="profile.save">Lưu thay đổi</button>
+            <button class="sm-btn-secondary" onclick="closeSettingsModal()" data-i18n="cancel">Hủy</button>
+          </div>
+          <div class="sm-msg" id="sm-profile-msg"></div>
+
+          <div class="sm-section-title" data-i18n="profile.password">Mật khẩu</div>
+          <div class="sm-field"><label data-i18n="profile.currentPassword">Mật khẩu hiện tại</label><input type="password" id="sm-pw-current" placeholder="••••••••"></div>
+          <div class="sm-field"><label data-i18n="profile.newPassword">Mật khẩu mới</label><input type="password" id="sm-pw-new" placeholder="Tối thiểu 8 ký tự"></div>
+          <div class="sm-field"><label data-i18n="profile.confirmPassword">Xác nhận mật khẩu mới</label><input type="password" id="sm-pw-confirm" placeholder="Nhập lại mật khẩu mới"></div>
+          <div class="sm-actions">
+            <button class="sm-btn-primary" onclick="savePasswordSettings()" data-i18n="profile.changePassword">Đổi mật khẩu</button>
+          </div>
+          <div class="sm-msg" id="sm-pw-msg"></div>
+        </div>
+
+        <!-- DATA panel -->
+        <div class="sm-panel" id="spanel-data">
+          <div class="sm-section-title" data-i18n="data.management">Quản lý dữ liệu</div>
+          <div class="sm-data-row">
+            <div>
+              <div class="sm-row-label" data-i18n="data.export">Xuất dữ liệu</div>
+              <div class="desc" data-i18n="data.export.desc">Tải xuống toàn bộ dữ liệu sức khỏe của bạn (JSON)</div>
+            </div>
+            <button class="sm-btn-secondary" onclick="exportUserData()" data-i18n="data.download">Tải xuống</button>
+          </div>
+          <div class="sm-data-row">
+            <div>
+              <div class="sm-row-label" data-i18n="data.cache">Bộ nhớ đệm</div>
+              <div class="desc" data-i18n="data.cache.desc">Xóa dữ liệu lưu trữ cục bộ trên trình duyệt</div>
+            </div>
+            <button class="sm-btn-secondary" onclick="clearLocalCache()" data-i18n="data.clear">Xóa bộ nhớ</button>
+          </div>
+        </div>
+
+        <!-- ABOUT panel -->
+        <div class="sm-panel" id="spanel-about">
+          <div class="sm-section-title" data-i18n="about.app">Về ứng dụng</div>
+          <div class="sm-about">
+            <p><strong>Health Tracker</strong> v1.0</p>
+            <p data-i18n="about.desc">Ứng dụng theo dõi sức khỏe, cân nặng, calo và macro cá nhân.</p>
+            <p data-i18n="about.builtWith">Xây dựng bằng ECharts, Gemini API và rất nhiều ☕.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <main class="main">
+    <div class="header">
+      <div class="header-left">
+        <button class="hamburger" onclick="toggleSidebar()" title="Ẩn/hiện menu">☰</button>
+        <h2 id="view-title">Dashboard</h2>
+      </div>
+      <div class="header-right">
+        <div class="now" id="now">—</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <!-- Date range picker -->
+      <div class="date-picker-wrap">
+        <button class="date-picker-btn" onclick="toggleDatePopup(event)">
+          📅 <span id="date-range-label" data-i18n="date.last30">30 ngày qua</span> ▾
+        </button>
+        <div class="date-popup" id="date-popup" onclick="event.stopPropagation()">
+          <div class="date-tabs">
+            <div class="date-tab active" data-tab="absolute" data-i18n="date.absolute">Tuyệt đối</div>
+            <div class="date-tab" data-tab="relative" data-i18n="date.relative">Tương đối</div>
+            <div class="date-tab" data-tab="now" data-i18n="date.today">Hôm nay</div>
+          </div>
+          <div class="date-tab-content active" id="tab-absolute">
+            <div class="mini-cal">
+              <div>
+                <div class="mini-cal-header">
+                  <button onclick="miniCalNav(-1)">‹</button>
+                  <strong id="mini-cal-title">—</strong>
+                  <button onclick="miniCalNav(1)">›</button>
+                </div>
+                <div class="mini-cal-days" id="mini-cal-days"></div>
+              </div>
+              <div class="mini-cal-side">
+                <label data-i18n="date.from">Từ ngày</label>
+                <input type="date" id="date-start">
+                <label data-i18n="date.to">Đến ngày</label>
+                <input type="date" id="date-end">
+                <div style="font-size:10px;color:var(--muted);line-height:1.5;" data-i18n="date.hint">Click 2 ngày trên lịch để chọn nhanh khoảng thời gian.</div>
+              </div>
+            </div>
+          </div>
+          <div class="date-tab-content" id="tab-relative">
+            <div class="relative-options">
+              <button data-days="7" data-i18n="date.last7">7 ngày qua</button>
+              <button data-days="14" data-i18n="date.last14">14 ngày qua</button>
+              <button data-days="30" class="active" data-i18n="date.last30">30 ngày qua</button>
+              <button data-days="60" data-i18n="date.last60">60 ngày qua</button>
+              <button data-days="90" data-i18n="date.last90">90 ngày qua</button>
+              <button data-days="180" data-i18n="date.last180">180 ngày qua</button>
+              <button data-days="365" data-i18n="date.last365">1 năm qua</button>
+              <button data-days="730" data-i18n="date.last730">2 năm qua</button>
+            </div>
+          </div>
+          <div class="date-tab-content" id="tab-now">
+            <button onclick="setNowRange()" style="width:100%;padding:14px;background:var(--accent);color:white;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:600;" data-i18n="date.todayOnly">Chỉ hôm nay</button>
+            <div style="margin-top:10px;font-size:11px;color:var(--muted);text-align:center;" data-i18n="date.todayDesc">Hiển thị dữ liệu của ngày hiện tại</div>
+          </div>
+          <div class="date-popup-footer">
+            <span class="info" id="date-info">—</span>
+            <button class="update" onclick="applyDateRange()" data-i18n="date.apply">Áp dụng</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI row -->
+      <div class="grid grid-4">
+        <div class="card kpi-card">
+          <div class="label" data-i18n="kpi.weight">Cân hiện tại</div>
+          <div class="value" id="kpi-weight">— kg</div>
+          <div class="sub" id="kpi-weight-sub" data-i18n="kpi.noData">Chưa có dữ liệu</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="label" data-i18n="kpi.goal">Mục tiêu</div>
+          <div class="value" id="kpi-goal">— kg</div>
+          <div class="sub" id="kpi-goal-sub" data-i18n="kpi.toReach">Cần đạt</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="label" data-i18n="kpi.caloIn">Calo nạp hôm nay</div>
+          <div class="value" id="kpi-in">0</div>
+          <div class="sub">kcal</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="label" data-i18n="kpi.caloOut">Calo đốt hôm nay</div>
+          <div class="value" id="kpi-out">0</div>
+          <div class="sub">kcal</div>
+        </div>
+      </div>
+
+      <!-- Main charts -->
+      <div class="grid grid-2-1">
+        <div class="card">
+          <h3 data-i18n="chart.weightTrend">Xu hướng cân nặng (30 ngày)</h3>
+          <div id="chart-weight" class="chart"></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="chart.macro">Macro hôm nay</h3>
+          <div id="chart-macro" class="chart"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2-1">
+        <div class="card">
+          <h3 data-i18n="chart.calInOut">Calo nạp vs đốt (14 ngày)</h3>
+          <div id="chart-cal" class="chart"></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="chart.weightLog">Cập nhật cân hôm nay</h3>
+          <div class="weight-input">
+            <input type="number" id="weight-today" step="0.1" placeholder="VD: 58.5">
+            <button onclick="logWeight()" data-i18n="btn.save">Lưu</button>
+          </div>
+          <div id="streak-info" style="margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.8;"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3 data-i18n="chart.topFoods">Top món ăn (30 ngày)</h3>
+          <div id="chart-top-foods" class="chart"></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="chart.compliance">Mức tuân thủ TDEE (30 ngày)</h3>
+          <div id="chart-compliance" class="chart"></div>
+        </div>
+      </div>
+
+      <!-- Gemini API Quota Monitor -->
+      <div class="card" id="quota-card">
+        <h3>
+          🤖 Gemini API Quota
+          <span id="quota-status-dot" class="quota-dot quota-dot-ok" title="Trạng thái"></span>
+          <span id="quota-model-label" style="font-size:11px; color:var(--muted); font-weight:normal; margin-left:6px;">—</span>
+          <button onclick="renderQuota()" style="margin-left:auto; background:none; border:1px solid var(--border); padding:3px 10px; border-radius:4px; cursor:pointer; font-size:11px; color:var(--muted);">↻ Refresh</button>
+        </h3>
+        <div class="quota-grid">
+          <div class="quota-item">
+            <div class="quota-label">
+              <span>RPM <small>(requests/phút)</small></span>
+              <strong id="quota-rpm-text">— / —</strong>
+            </div>
+            <div class="quota-bar"><div id="quota-rpm-fill" class="quota-fill"></div></div>
+            <div class="quota-reset" id="quota-rpm-reset">Reset: —</div>
+          </div>
+          <div class="quota-item">
+            <div class="quota-label">
+              <span>RPD <small>(requests/ngày)</small></span>
+              <strong id="quota-rpd-text">— / —</strong>
+            </div>
+            <div class="quota-bar"><div id="quota-rpd-fill" class="quota-fill"></div></div>
+            <div class="quota-reset" id="quota-rpd-reset">Reset: —</div>
+          </div>
+          <div class="quota-item">
+            <div class="quota-label">
+              <span>TPM <small>(tokens/phút)</small></span>
+              <strong id="quota-tpm-text">— / —</strong>
+            </div>
+            <div class="quota-bar"><div id="quota-tpm-fill" class="quota-fill"></div></div>
+            <div class="quota-reset">Rolling 60s window</div>
+          </div>
+        </div>
+        <div class="quota-stats">
+          <div><span>24h tổng</span><strong id="quota-24h-total">0</strong></div>
+          <div><span>Thành công</span><strong id="quota-24h-success">0</strong></div>
+          <div><span>Tokens 24h</span><strong id="quota-24h-tokens">0</strong></div>
+          <div><span>Tỷ lệ OK</span><strong id="quota-24h-rate">—</strong></div>
+        </div>
+        <div id="quota-last-error" style="display:none; margin-top:10px; padding:8px 10px; background:#fef2f2; border-left:3px solid var(--red); border-radius:4px; font-size:11px;"></div>
+        <div style="font-size:10px; color:var(--muted); margin-top:10px; line-height:1.5;">
+          ⓘ Chỉ đếm các request gọi từ dashboard này. Nếu dùng cùng API key ở chỗ khác, số liệu Google có thể cao hơn. Reset RPD theo giờ Pacific Time (00:00 PT = 14:00–15:00 VN).
+        </div>
+      </div>
+
+      <!-- Gemini Quota Time Series Charts -->
+      <div class="card" id="quota-charts-card">
+        <h3>
+          📈 Gemini Usage History
+          <span style="margin-left:auto; display:flex; gap:4px;">
+            <button class="ts-range-btn active" data-hours="24" data-bucket="60">24h</button>
+            <button class="ts-range-btn" data-hours="6" data-bucket="15">6h</button>
+            <button class="ts-range-btn" data-hours="1" data-bucket="5">1h</button>
+            <button class="ts-range-btn" data-hours="168" data-bucket="360">7 ngày</button>
+          </span>
+        </h3>
+        <div class="grid grid-2">
+          <div>
+            <div class="chart-subtitle">Requests theo thời gian</div>
+            <div id="chart-quota-requests" class="chart chart-sm"></div>
+          </div>
+          <div>
+            <div class="chart-subtitle">Tokens theo thời gian</div>
+            <div id="chart-quota-tokens" class="chart chart-sm"></div>
+          </div>
+        </div>
+        <div class="grid grid-2" style="margin-top:14px;">
+          <div>
+            <div class="chart-subtitle">Phân loại lỗi</div>
+            <div id="chart-quota-errors" class="chart chart-sm"></div>
+          </div>
+          <div>
+            <div class="chart-subtitle">Thống kê tổng</div>
+            <div id="quota-summary-stats" style="padding:20px; font-size:12px; line-height:1.9;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="view" id="view-calendar">
+      <div class="cal-header">
+        <div class="cal-nav">
+          <button onclick="navMonth(-1)">‹</button>
+          <select id="cal-month"></select>
+          <select id="cal-year"></select>
+          <button onclick="navMonth(1)">›</button>
+          <button onclick="goToday()" data-i18n="cal.today">Hôm nay</button>
+        </div>
+        <div class="legend-inline">
+          <span><span class="dot meal"></span> <span data-i18n="cal.eaten">Đã ăn</span></span>
+          <span><span class="dot ex"></span> <span data-i18n="cal.exercised">Đã tập</span></span>
+          <span><span class="dot weight"></span> <span data-i18n="cal.weighed">Cân</span></span>
+        </div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <!-- MENU -->
+    <div class="view" id="view-menu">
+      <!-- PHẦN 0: Gợi ý hôm nay từ AI (theo chu kỳ + mục tiêu) -->
+      <div class="card daily-menu-card" id="daily-menu-card" style="margin-bottom:14px;display:none;">
+        <div class="daily-menu-header">
+          <div class="daily-menu-title">
+            <span id="daily-menu-emoji">🌸</span>
+            <span>Gợi ý hôm nay từ AI</span>
+          </div>
+          <button class="daily-menu-refresh" id="daily-menu-refresh" onclick="regenerateDailyMenu()" title="Sinh lại menu khác">
+            🔄
+          </button>
+        </div>
+        <div class="daily-menu-banner" id="daily-menu-banner"></div>
+        <div class="daily-menu-grid" id="daily-menu-grid"></div>
+        <div class="daily-menu-empty" id="daily-menu-empty" style="display:none;"></div>
+      </div>
+
+      <!-- PHẦN 1: Thực đơn gợi ý 1 tuần -->
+      <div class="card" style="margin-bottom:14px;">
+        <div class="menu-section-title">
+          🗓 Thực đơn gợi ý 1 tuần
+          <span class="menu-ai-badge">✨ AI điều chỉnh</span>
+        </div>
+        <button class="menu-ai-suggest-btn" id="btn-ai-menu" onclick="aiSuggestWeekMenu()">
+          🤖 Gợi ý thực đơn theo mục tiêu của tôi
+        </button>
+        <div class="menu-ai-result" id="menu-ai-result"></div>
+        <!-- 7-day grid -->
+        <div class="week-grid" id="week-grid"></div>
+        <!-- Day detail panel -->
+        <div class="week-detail" id="week-detail">
+          <div class="week-detail-header">
+            <h4 id="week-detail-title">Chi tiết ngày</h4>
+            <button style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;" onclick="document.getElementById('week-detail').classList.remove('show')">×</button>
+          </div>
+          <div class="week-detail-meals" id="week-detail-meals"></div>
+        </div>
+      </div>
+
+      <!-- PHẦN 2: Cơ sở dữ liệu thực phẩm Việt Nam -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <div class="menu-section-title" style="margin-bottom:0;">🥗 Thực phẩm Việt Nam</div>
+          <div style="display:flex;gap:6px;align-items:center;" id="food-toolbar-normal">
+            <button class="btn-primary" style="padding:6px 14px;font-size:12px;border-radius:20px;" onclick="openFoodModal(null)">+ Thêm món</button>
+            <button id="btn-delete-mode" style="padding:6px 14px;font-size:12px;border-radius:20px;background:#fff5f5;color:var(--red);border:1.5px solid var(--red);cursor:pointer;font-weight:600;" onclick="enterDeleteMode()">🗑 Xóa</button>
+          </div>
+          <div style="display:none;gap:6px;align-items:center;" id="food-toolbar-delete">
+            <span id="delete-count-label" style="font-size:12px;color:var(--red);font-weight:600;">0 đã chọn</span>
+            <button style="padding:6px 14px;font-size:12px;border-radius:20px;background:var(--bg);border:1.5px solid var(--border);cursor:pointer;font-weight:600;" onclick="toggleSelectAll()">☑ Chọn tất cả</button>
+            <button style="padding:6px 14px;font-size:12px;border-radius:20px;background:var(--red);color:white;border:none;cursor:pointer;font-weight:600;" onclick="confirmDeleteSelected()">🗑 Xóa đã chọn</button>
+            <button style="padding:6px 14px;font-size:12px;border-radius:20px;background:var(--bg);border:1.5px solid var(--border);cursor:pointer;font-weight:600;" onclick="exitDeleteMode()">✕ Hủy</button>
+          </div>
+        </div>
+        <div class="food-cat-tabs" id="food-cat-tabs"></div>
+        <div class="food-cat-grid" id="food-cat-grid"></div>
+      </div>
+    </div>
+
+    <!-- Food edit/add modal -->
+    <div class="food-modal-overlay" id="food-modal-overlay" onclick="closeFoodModalOutside(event)">
+      <div class="food-modal">
+        <h4 id="food-modal-title">Thêm món mới</h4>
+        <input type="hidden" id="fm-cat-id">
+        <input type="hidden" id="fm-item-idx">
+        <label>Tên món</label>
+        <input type="text" id="fm-name" placeholder="VD: Rau muống luộc">
+        <label>Danh mục</label>
+        <select id="fm-cat"></select>
+        <label>Khẩu phần</label>
+        <input type="text" id="fm-unit" placeholder="VD: 100g, 1 tô, 1 ly">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div><label>Calo (kcal)</label><input type="number" id="fm-cal" placeholder="0" min="0"></div>
+          <div><label>Protein (g)</label><input type="number" id="fm-pro" placeholder="0" min="0" step="0.1"></div>
+          <div><label>Carb (g)</label><input type="number" id="fm-carb" placeholder="0" min="0" step="0.1"></div>
+          <div><label>Fat (g)</label><input type="number" id="fm-fat" placeholder="0" min="0" step="0.1"></div>
+        </div>
+        <label>Ảnh đại diện</label>
+        <input type="file" id="fm-img-file" accept="image/*" onchange="previewFoodImg(this)" style="font-size:12px;">
+        <img id="fm-img-preview" class="img-preview">
+        <input type="hidden" id="fm-img-data">
+        <div class="food-modal-actions">
+          <button class="fm-cancel" onclick="closeFoodModal()">Hủy</button>
+          <button class="fm-save" onclick="saveFoodItem()">💾 Lưu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GYM (Thư viện bài tập Yoga / Gym) -->
+    <div class="view" id="view-gym">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <div class="menu-section-title" style="margin-bottom:0;">🏋️ Thư viện bài tập</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn-primary" style="padding:6px 14px;font-size:12px;border-radius:20px;" onclick="openExLibModal(null)">+ Thêm bài tập</button>
+            <button id="gym-btn-delete-mode" style="padding:6px 14px;font-size:12px;border-radius:20px;background:#fff5f5;color:var(--red);border:1.5px solid var(--red);cursor:pointer;font-weight:600;" onclick="gymEnterDeleteMode()">🗑 Xóa</button>
+          </div>
+        </div>
+
+        <!-- Row 1: category (Tất cả / Gym / Yoga) -->
+        <div class="food-cat-tabs" id="gym-cat-tabs">
+          <div class="food-cat-tab active" data-gf="category" data-val="all">Tất cả</div>
+          <div class="food-cat-tab" data-gf="category" data-val="gym">💪 Gym</div>
+          <div class="food-cat-tab" data-gf="category" data-val="yoga">🧘 Yoga</div>
+        </div>
+
+        <!-- Row 2: gender -->
+        <div class="food-cat-tabs" id="gym-gender-tabs" style="margin-top:-4px;">
+          <div class="food-cat-tab active" data-gf="gender" data-val="all">👥 Cả hai</div>
+          <div class="food-cat-tab" data-gf="gender" data-val="nam">♂ Nam</div>
+          <div class="food-cat-tab" data-gf="gender" data-val="nu">♀ Nữ</div>
+        </div>
+
+        <!-- Row 3: muscle group (giống category tabs của food) -->
+        <div class="food-cat-tabs" id="gym-muscle-tabs">
+          <div class="food-cat-tab active" data-gf="muscle_group" data-val="">🎯 Tất cả nhóm</div>
+          <div class="food-cat-tab" data-gf="muscle_group" data-val="full_body">🔥 Toàn thân</div>
+          <div class="food-cat-tab" data-gf="muscle_group" data-val="cardio">🏃 Cardio</div>
+          <div class="food-cat-tab" data-gf="muscle_group" data-val="abs">🌀 Bụng</div>
+          <div class="food-cat-tab" data-gf="muscle_group" data-val="glutes">🍑 Mông</div>
+          <div class="food-cat-tab" data-gf="muscle_group" data-val="legs">🦵 Chân</div>
+          <div class="food-cat-tab" data-gf="muscle_group" data-val="arms">💪 Tay</div>
+          <div class="food-cat-tab" data-gf="muscle_group" data-val="chest">🫁 Ngực</div>
+          <div class="food-cat-tab" data-gf="muscle_group" data-val="back">🧍 Lưng</div>
+          <div class="food-cat-tab" data-gf="muscle_group" data-val="flex">🧘 Dẻo/Giãn</div>
+        </div>
+
+        <!-- Delete mode toolbar -->
+        <div id="gym-delete-toolbar" style="display:none;gap:6px;align-items:center;margin-bottom:10px;">
+          <span id="gym-delete-count" style="font-size:12px;color:var(--red);font-weight:600;">0 đã chọn</span>
+          <button style="padding:6px 14px;font-size:12px;border-radius:20px;background:var(--bg);border:1.5px solid var(--border);cursor:pointer;font-weight:600;" onclick="gymToggleSelectAll()">☑ Chọn tất cả</button>
+          <button style="padding:6px 14px;font-size:12px;border-radius:20px;background:var(--red);color:white;border:none;cursor:pointer;font-weight:600;" onclick="gymConfirmDeleteSelected()">🗑 Xóa đã chọn</button>
+          <button style="padding:6px 14px;font-size:12px;border-radius:20px;background:var(--bg);border:1.5px solid var(--border);cursor:pointer;font-weight:600;" onclick="gymExitDeleteMode()">✕ Hủy</button>
+        </div>
+
+        <div id="exercise-grid" class="food-cat-grid"></div>
+      </div>
+    </div>
+
+    <!-- Exercise library add/edit modal -->
+    <div class="food-modal-overlay" id="exlib-modal-overlay" onclick="if(event.target===this)closeExLibModal()">
+      <div class="food-modal">
+        <h4 id="exlib-modal-title">Thêm bài tập</h4>
+        <input type="hidden" id="exlib-id">
+        <label>Tên bài tập</label>
+        <input type="text" id="exlib-name" placeholder="VD: Squat cơ bản">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label>Loại</label>
+            <select id="exlib-category">
+              <option value="gym">💪 Gym</option>
+              <option value="yoga">🧘 Yoga</option>
+            </select>
+          </div>
+          <div>
+            <label>Giới tính</label>
+            <select id="exlib-gender">
+              <option value="all">Cả hai</option>
+              <option value="nam">♂ Nam</option>
+              <option value="nu">♀ Nữ</option>
+            </select>
+          </div>
+          <div>
+            <label>Nhóm cơ</label>
+            <select id="exlib-muscle">
+              <option value="full_body">Toàn thân</option>
+              <option value="cardio">Cardio</option>
+              <option value="abs">Bụng</option>
+              <option value="glutes">Mông</option>
+              <option value="legs">Chân</option>
+              <option value="arms">Tay</option>
+              <option value="chest">Ngực</option>
+              <option value="back">Lưng</option>
+              <option value="flex">Dẻo / Giãn</option>
+            </select>
+          </div>
+          <div>
+            <label>Độ khó</label>
+            <select id="exlib-difficulty">
+              <option value="easy">Dễ</option>
+              <option value="medium" selected>Trung bình</option>
+              <option value="hard">Khó</option>
+            </select>
+          </div>
+          <div><label>Thời gian mặc định (phút)</label><input type="number" id="exlib-duration" min="1" value="20"></div>
+          <div><label>Calo / phút</label><input type="number" id="exlib-cpm" min="0" step="0.1" value="6"></div>
+        </div>
+        <label>Icon (emoji)</label>
+        <input type="text" id="exlib-icon" placeholder="💪" maxlength="4">
+        <label>Link YouTube</label>
+        <input type="text" id="exlib-yt" placeholder="https://youtube.com/...">
+        <label>Mô tả</label>
+        <input type="text" id="exlib-desc" placeholder="Ngực, vai, tay sau...">
+        <div class="food-modal-actions">
+          <button class="fm-cancel" onclick="closeExLibModal()">Hủy</button>
+          <button class="fm-save" onclick="saveExLib()">💾 Lưu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick log modal (khi click card) -->
+    <div class="food-modal-overlay" id="exlog-modal-overlay" onclick="if(event.target===this)closeExLogModal()">
+      <div class="food-modal" style="max-width:400px;">
+        <h4 id="exlog-title">Ghi lại buổi tập</h4>
+        <div id="exlog-preview" style="display:flex;gap:12px;align-items:center;padding:12px;background:var(--bg);border-radius:10px;margin-bottom:12px;">
+          <div id="exlog-icon" style="font-size:40px;"></div>
+          <div style="flex:1;min-width:0;">
+            <div id="exlog-name" style="font-weight:700;font-size:14px;"></div>
+            <div id="exlog-desc" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+            <div id="exlog-meta" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
+          </div>
+        </div>
+        <label>Ngày</label>
+        <input type="date" id="exlog-date">
+        <label>Số phút</label>
+        <input type="number" id="exlog-min" min="1" placeholder="Nhập số phút tập">
+        <div id="exlog-cal-preview" style="margin:8px 0;padding:8px;background:rgba(20,184,166,.1);border-radius:8px;font-size:13px;font-weight:600;color:var(--teal,#14b8a6);text-align:center;">🔥 Calo đốt: 0 kcal</div>
+        <a id="exlog-yt" href="#" target="_blank" rel="noopener" style="display:none;text-align:center;padding:8px;background:#ff0000;color:#fff;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;margin-bottom:8px;">▶ Xem video hướng dẫn</a>
+        <div class="food-modal-actions">
+          <button class="fm-cancel" onclick="closeExLogModal()">Hủy</button>
+          <button class="fm-save" onclick="confirmExLog()">💾 Lưu bài tập</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="view" id="view-settings">
+      <div class="card">
+        <h3 data-i18n="health.personalInfo">👤 Thông tin cá nhân</h3>
+        <div class="settings-form">
+          <label>
+            <span data-i18n="health.fullName">Họ và tên</span>
+            <input type="text" id="hp-full-name" placeholder="Nguyễn Văn A" maxlength="100">
+          </label>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:12px;color:var(--text);font-weight:500;" data-i18n="health.gender">Giới tính</span>
+            <div class="gender-picker">
+              <label class="gender-opt">
+                <input type="radio" name="hp-gender" value="male">
+                <span class="gender-label">♂ <span data-i18n="health.male">Nam</span></span>
+              </label>
+              <label class="gender-opt">
+                <input type="radio" name="hp-gender" value="female">
+                <span class="gender-label">♀ <span data-i18n="health.female">Nữ</span></span>
+              </label>
+              <label class="gender-opt">
+                <input type="radio" name="hp-gender" value="">
+                <span class="gender-label">— <span data-i18n="health.genderNone">Không chọn</span></span>
+              </label>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="savePersonalInfo()" data-i18n="health.savePersonal">Lưu thông tin cá nhân</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 14px;">
+        <h3 data-i18n="health.title">📏 Chỉ số sức khỏe</h3>
+        <div class="settings-form">
+          <label><span data-i18n="health.weight">Cân nặng hiện tại (kg)</span> <input type="number" id="set-weight" step="0.1"></label>
+          <label><span data-i18n="health.goal">Cân nặng mục tiêu (kg)</span> <input type="number" id="set-goal" step="0.1"></label>
+          <label><span data-i18n="health.height">Chiều cao (cm)</span> <input type="number" id="set-height"></label>
+          <label><span data-i18n="health.age">Tuổi</span> <input type="number" id="set-age"></label>
+          <label><span data-i18n="health.tdee">TDEE ước tính (kcal/ngày)</span> <input type="number" id="set-tdee"></label>
+          <button class="btn-primary" onclick="saveProfile()" data-i18n="health.save">Lưu chỉ số</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 14px;">
+        <h3 data-i18n="health.system">Hệ thống</h3>
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px;" data-i18n="health.backend">
+          Backend: Flask + SQLite. Database: /home/www/health/health.db
+        </p>
+        <button class="btn-secondary" onclick="exportData()" data-i18n="health.exportJson">Xuất JSON</button>
+      </div>
+    </div>
+
+    <!-- CHAT AI -->
+    <div class="view" id="view-chat">
+      <div class="chat-wrapper">
+        <!-- Sessions sidebar -->
+        <aside class="chat-sidebar" id="chat-sidebar">
+          <button class="chat-new-btn" onclick="newChat()">
+            <span style="font-size:16px;">+</span>
+            <span data-i18n="chat.newChat">New chat</span>
+          </button>
+          <div class="chat-sessions-list" id="chat-sessions-list">
+            <div class="chat-sessions-empty" data-i18n="chat.noSessions">Chưa có hội thoại nào</div>
+          </div>
+        </aside>
+
+        <!-- Main chat area -->
+        <div class="chat-main">
+          <div class="chat-header">
+            <button class="chat-sidebar-toggle" onclick="toggleChatSidebar()" aria-label="Toggle sidebar">☰</button>
+            <h3 id="chat-title" class="chat-main-title" data-i18n="chat.title">💬 AI</h3>
+            <button class="chat-delete-btn" id="chat-delete-btn" onclick="deleteCurrentChat()" title="Xóa hội thoại này" style="display:none;">🗑</button>
+          </div>
+
+          <div id="chat-messages" class="chat-messages">
+            <div class="chat-empty" data-i18n="chat.empty">Hỏi bất kỳ điều gì về dinh dưỡng, calo, cân nặng hoặc thực đơn của bạn...</div>
+          </div>
+
+          <!-- Drag/drop overlay -->
+          <div class="chat-drop-overlay" id="chat-drop-overlay">
+            <div class="chat-drop-inner">
+              <div style="font-size: 40px;">📷</div>
+              <div style="font-size: 15px; font-weight: 600; margin-top: 8px;" data-i18n="chat.dropHere">Thả ảnh vào đây</div>
+            </div>
+          </div>
+
+          <!-- Attached image preview -->
+          <div class="chat-attach-preview" id="chat-attach-preview" style="display:none;">
+            <img id="chat-attach-img" src="" alt="">
+            <button class="chat-attach-remove" onclick="removeChatAttachment()">×</button>
+          </div>
+
+          <div class="chat-input-row">
+            <button class="chat-attach-btn" onclick="document.getElementById('chat-file-input').click()" title="Đính kèm ảnh">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/>
+              </svg>
+            </button>
+            <input type="file" id="chat-file-input" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;" onchange="onChatFilePicked(event)">
+            <textarea id="chat-input" rows="1" placeholder="Nhập câu hỏi..." data-i18n-ph="chat.placeholder"
+              oninput="autoResizeChat(this)"
+              onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendChat();}"
+              onpaste="onChatPaste(event)"></textarea>
+            <button class="btn-primary chat-send-btn" onclick="sendChat()" id="chat-send-btn" title="Gửi">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+          <div class="chat-footer">
+            <span class="chat-hint" data-i18n="chat.hint">Enter để gửi · Shift+Enter xuống dòng · Kéo/dán ảnh để đính kèm</span>
+            <span id="chat-key-status" class="chat-key-status"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="view" id="view-admin">
+      <div class="card">
+        <h3 data-i18n="admin.title">🛡 Quản lý người dùng</h3>
+        <div class="admin-stats" id="admin-stats">
+          <div class="admin-stat"><span class="num" id="adm-stat-total">—</span><span class="lbl" data-i18n="admin.total">Tổng user</span></div>
+          <div class="admin-stat"><span class="num" id="adm-stat-active">—</span><span class="lbl" data-i18n="admin.active">Đang hoạt động</span></div>
+          <div class="admin-stat"><span class="num" id="adm-stat-locked">—</span><span class="lbl" data-i18n="admin.locked">Bị khóa</span></div>
+          <div class="admin-stat"><span class="num" id="adm-stat-admins">—</span><span class="lbl" data-i18n="admin.admins">Admin</span></div>
+        </div>
+        <div class="admin-toolbar">
+          <input type="text" class="admin-search" id="admin-search-input"
+                 placeholder="🔎 Tìm theo tên hoặc username..."
+                 oninput="filterAdminUsers()">
+          <select class="admin-filter" id="admin-filter-role" onchange="filterAdminUsers()">
+            <option value="">Tất cả role</option>
+            <option value="admin">Admin</option>
+            <option value="user">User</option>
+          </select>
+          <select class="admin-filter" id="admin-filter-status" onchange="filterAdminUsers()">
+            <option value="">Tất cả status</option>
+            <option value="active">Active</option>
+            <option value="locked">Locked</option>
+          </select>
+          <select class="admin-filter" id="admin-filter-gender" onchange="filterAdminUsers()">
+            <option value="">Tất cả giới tính</option>
+            <option value="male">♂ Nam</option>
+            <option value="female">♀ Nữ</option>
+            <option value="__none__">— Chưa chọn</option>
+          </select>
+          <button class="btn-secondary" onclick="loadAdmin()">↻ Làm mới</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th data-i18n="admin.user">User</th>
+                <th>Email</th>
+                <th data-i18n="admin.gender">Giới tính</th>
+                <th data-i18n="admin.role">Role</th>
+                <th data-i18n="admin.status">Status</th>
+                <th data-i18n="admin.created">Tạo lúc</th>
+                <th data-i18n="admin.actions">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody">
+              <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px;">
+        <h3 data-i18n="admin.keys">🔑 Trạng thái API keys</h3>
+        <div id="admin-keys-status" style="font-size:13px;color:var(--muted);">Loading...</div>
+      </div>
+    </div>
+
+    <!-- CYCLE (Flo-like) -->
+    <div class="view" id="view-cycle">
+      <!-- Late period banner (hidden by default) -->
+      <div class="cyc-late-banner" id="cyc-late-banner" style="display:none;">
+        <div class="cyc-late-icon">⏰</div>
+        <div class="cyc-late-body">
+          <div class="cyc-late-title" id="cyc-late-title">—</div>
+          <div class="cyc-late-msg" id="cyc-late-msg">—</div>
+        </div>
+        <button class="cyc-late-btn" onclick="cycleQuickLogToday()">Đánh dấu hôm nay</button>
+      </div>
+
+      <!-- Health integration warnings (hidden by default) -->
+      <div class="cyc-health-warn" id="cyc-health-warn" style="display:none;">
+        <div class="cyc-health-warn-icon">⚠</div>
+        <div class="cyc-health-warn-body">
+          <div class="cyc-health-warn-title">Yếu tố sức khỏe có thể ảnh hưởng chu kỳ</div>
+          <div class="cyc-health-warn-list" id="cyc-health-warn-list"></div>
+        </div>
+      </div>
+
+      <div class="cyc-hero">
+        <div class="cyc-hero-card primary">
+          <div class="cyc-hero-icon">💗</div>
+          <div class="cyc-hero-label">Ngày chu kỳ</div>
+          <div class="cyc-hero-value" id="cyc-current-day">—</div>
+          <div class="cyc-hero-sub" id="cyc-current-phase">Chưa có dữ liệu</div>
+        </div>
+        <div class="cyc-hero-card">
+          <div class="cyc-hero-icon">📅</div>
+          <div class="cyc-hero-label">Kỳ tới dự đoán</div>
+          <div class="cyc-hero-value" id="cyc-next-days">—</div>
+          <div class="cyc-hero-sub" id="cyc-next-date">—</div>
+        </div>
+        <div class="cyc-hero-card">
+          <div class="cyc-hero-icon">🌱</div>
+          <div class="cyc-hero-label">Cửa sổ thụ thai</div>
+          <div class="cyc-hero-value" id="cyc-fertile-status">—</div>
+          <div class="cyc-hero-sub" id="cyc-fertile-range">—</div>
+        </div>
+      </div>
+
+      <div class="cyc-confidence">
+        <span style="font-weight:700;">Độ tin cậy dự báo:</span>
+        <span class="cyc-conf-badge none" id="cyc-conf-badge">Chưa đủ dữ liệu</span>
+        <div class="cyc-conf-bar"><div class="cyc-conf-fill none" id="cyc-conf-fill" style="width:0%"></div></div>
+        <span id="cyc-conf-detail" style="color:var(--muted);"></span>
+      </div>
+
+      <div class="cyc-main">
+        <div class="cyc-cal-card">
+          <div class="cyc-cal-header">
+            <h4 id="cyc-cal-title">—</h4>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <div class="cyc-mode-toggle">
+                <button class="cyc-mode-btn active" id="cyc-mode-month" onclick="cycleSwitchMode('month')">Tháng</button>
+                <button class="cyc-mode-btn" id="cyc-mode-year" onclick="cycleSwitchMode('year')">Năm</button>
+              </div>
+              <div class="cyc-cal-nav" id="cyc-cal-nav">
+                <button onclick="cycleNavMonth(-1)">‹</button>
+                <button onclick="cycleGoToday()">●</button>
+                <button onclick="cycleNavMonth(1)">›</button>
+              </div>
+            </div>
+          </div>
+          <!-- Month view container -->
+          <div id="cyc-month-view">
+            <div class="cyc-cal-grid" id="cyc-cal-grid"></div>
+          </div>
+          <!-- Year view container (hidden initially) -->
+          <div id="cyc-year-view" style="display:none;">
+            <div class="cyc-year-header">
+              <button class="cyc-mode-btn" onclick="cycleNavYear(-1)" style="background:var(--bg);">‹</button>
+              <h3 id="cyc-year-title">—</h3>
+              <button class="cyc-mode-btn" onclick="cycleNavYear(1)" style="background:var(--bg);">›</button>
+            </div>
+            <div class="cyc-year-grid" id="cyc-year-grid"></div>
+          </div>
+          <div class="cyc-legend">
+            <span><i class="bleed"></i> Đã có kinh</span>
+            <span><i class="predicted"></i> Dự báo</span>
+            <span><i class="fertile"></i> Cửa sổ thụ thai</span>
+            <span><i class="ovulation"></i> Rụng trứng</span>
+          </div>
+          <div class="cyc-actions">
+            <button class="cyc-btn cyc-btn-primary" onclick="cycleQuickLogToday()">+ Đánh dấu hôm nay có kinh</button>
+            <button class="cyc-btn cyc-btn-secondary" onclick="cycleClearLast()">↶ Xóa kỳ gần nhất</button>
+          </div>
+        </div>
+
+        <div class="cyc-stats-card">
+          <h4>📊 Thống kê</h4>
+          <div class="cyc-stat-row">
+            <span class="cyc-stat-label">Độ dài chu kỳ trung bình</span>
+            <span class="cyc-stat-value" id="cyc-stat-cycle">— <small>ngày</small></span>
+          </div>
+          <div class="cyc-stat-row">
+            <span class="cyc-stat-label">Độ dài kỳ kinh trung bình</span>
+            <span class="cyc-stat-value" id="cyc-stat-period">— <small>ngày</small></span>
+          </div>
+          <div class="cyc-stat-row">
+            <span class="cyc-stat-label">Số chu kỳ đã ghi</span>
+            <span class="cyc-stat-value" id="cyc-stat-count">—</span>
+          </div>
+          <div class="cyc-stat-row">
+            <span class="cyc-stat-label">Sai số chu kỳ</span>
+            <span class="cyc-stat-value" id="cyc-stat-stddev">— <small>ngày</small></span>
+          </div>
+          <div class="cyc-stat-row">
+            <span class="cyc-stat-label">Điểm đều đặn</span>
+            <span class="cyc-stat-value" id="cyc-stat-regularity">—</span>
+          </div>
+          <div class="cyc-stat-row">
+            <span class="cyc-stat-label">Kỳ kinh gần nhất</span>
+            <span class="cyc-stat-value" id="cyc-stat-last">—</span>
+          </div>
+          <div class="cyc-stat-row">
+            <span class="cyc-stat-label">Ngày rụng trứng dự kiến</span>
+            <span class="cyc-stat-value" id="cyc-stat-ovu">—</span>
+          </div>
+          <div style="margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:11px;color:var(--muted);line-height:1.5;">
+            💡 <strong>Mẹo:</strong> Click vào bất kỳ ngày nào trên lịch để bật/tắt đánh dấu có kinh. Càng ghi nhận nhiều chu kỳ (≥3), dự báo càng chính xác.
+          </div>
+        </div>
+      </div>
+
+      <!-- BBT (Basal Body Temperature) tracking -->
+      <div class="cyc-bbt-card">
+        <h4>🌡 Nhiệt độ cơ bản (BBT)</h4>
+        <div class="cyc-bbt-sub">Đo mỗi sáng vừa thức dậy (trước khi ngồi dậy). BBT tăng 0.2°C bền vững 3 ngày = đã rụng trứng — đây là <strong>gold standard y khoa</strong> để xác nhận rụng trứng và tinh chỉnh dự báo cho chu kỳ kế tiếp.</div>
+        <div class="cyc-bbt-input-row">
+          <input type="number" id="cyc-bbt-input" step="0.01" min="35" max="38" placeholder="36.50">
+          <span>°C</span>
+          <button onclick="cycleLogBBT()">Ghi cho hôm nay</button>
+        </div>
+        <div class="cyc-bbt-status" id="cyc-bbt-status">Chưa có dữ liệu BBT. Hãy bắt đầu đo từ ngày đầu chu kỳ tiếp theo.</div>
+        <div class="cyc-chart-box" id="cyc-chart-bbt" style="height:200px;"></div>
+      </div>
+
+      <div class="cyc-charts">
+        <div class="cyc-chart-card">
+          <h4>📈 Độ dài chu kỳ (12 lần gần nhất)</h4>
+          <div class="cyc-chart-sub">Đường ngang = trung bình. Bình thường: 21–35 ngày</div>
+          <div class="cyc-chart-box" id="cyc-chart-cycle"></div>
+        </div>
+        <div class="cyc-chart-card">
+          <h4>📈 Độ dài kỳ kinh (12 lần gần nhất)</h4>
+          <div class="cyc-chart-sub">Đường ngang = trung bình. Bình thường: 3–7 ngày</div>
+          <div class="cyc-chart-box" id="cyc-chart-period"></div>
+        </div>
+      </div>
+
+      <div class="cyc-charts-extra">
+        <div class="cyc-chart-card">
+          <h4>🍩 Phân bố pha (90 ngày qua)</h4>
+          <div class="cyc-chart-sub">Bao nhiêu ngày bạn đang ở mỗi pha của chu kỳ</div>
+          <div class="cyc-chart-box" id="cyc-chart-phase"></div>
+        </div>
+        <div class="cyc-chart-card">
+          <h4>📜 Lịch sử chu kỳ</h4>
+          <div class="cyc-chart-sub">Mỗi thanh = 1 chu kỳ. Đỏ = kỳ kinh, xanh = pha thụ thai</div>
+          <div id="cyc-timeline-list" class="cyc-timeline-list" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- CYCLE SYMPTOM MODAL -->
+<div class="cyc-sym-modal-bg" id="cyc-sym-modal" style="display:none;" onclick="if(event.target===this) cycleCloseSymptomModal()">
+  <div class="cyc-sym-modal">
+    <button class="cyc-sym-close" onclick="cycleCloseSymptomModal()">×</button>
+    <h3>Ghi nhận chu kỳ</h3>
+    <div class="cyc-sym-date" id="cyc-sym-date">—</div>
+
+    <div class="cyc-sym-section">
+      <label>🩸 Lưu lượng máu</label>
+      <div class="cyc-sym-flow-row">
+        <button data-flow="spotting" onclick="cycleSelectFlow('spotting')">Spot</button>
+        <button data-flow="light"    onclick="cycleSelectFlow('light')">Nhẹ</button>
+        <button data-flow="medium"   onclick="cycleSelectFlow('medium')">Vừa</button>
+        <button data-flow="heavy"    onclick="cycleSelectFlow('heavy')">Nhiều</button>
+      </div>
+    </div>
+
+    <div class="cyc-sym-section">
+      <label>💢 Mức đau bụng</label>
+      <div class="cyc-sym-pain-row">
+        <button data-pain="none"     onclick="cycleSelectPain('none')">Không</button>
+        <button data-pain="mild"     onclick="cycleSelectPain('mild')">Nhẹ</button>
+        <button data-pain="moderate" onclick="cycleSelectPain('moderate')">Vừa</button>
+        <button data-pain="severe"   onclick="cycleSelectPain('severe')">Nặng</button>
+      </div>
+    </div>
+
+    <div class="cyc-sym-section">
+      <label>🌸 Triệu chứng (chọn nhiều)</label>
+      <div class="cyc-sym-chips" id="cyc-sym-chips">
+        <button data-sym="cramps"    onclick="cycleToggleSymChip('cramps')">Đau bụng kinh</button>
+        <button data-sym="headache"  onclick="cycleToggleSymChip('headache')">Đau đầu</button>
+        <button data-sym="bloating"  onclick="cycleToggleSymChip('bloating')">Đầy hơi</button>
+        <button data-sym="breast"    onclick="cycleToggleSymChip('breast')">Căng ngực</button>
+        <button data-sym="mood"      onclick="cycleToggleSymChip('mood')">Cáu gắt</button>
+        <button data-sym="fatigue"   onclick="cycleToggleSymChip('fatigue')">Mệt mỏi</button>
+        <button data-sym="acne"      onclick="cycleToggleSymChip('acne')">Mụn</button>
+        <button data-sym="cravings"  onclick="cycleToggleSymChip('cravings')">Thèm ăn</button>
+      </div>
+    </div>
+
+    <div class="cyc-sym-actions">
+      <button class="del" onclick="cycleClearDay()">🗑 Xóa</button>
+      <button class="cancel" onclick="cycleCloseSymptomModal()">Hủy</button>
+      <button class="primary" onclick="cycleSaveSymptom()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAY MODAL -->
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <!-- Sticky header -->
+    <div class="dm-head">
+      <button class="close" onclick="closeModal()">×</button>
+      <span class="dm-day-pill" id="modal-day-pill" style="display:none;">Hôm nay</span>
+      <h2 id="modal-date">—</h2>
+      <div class="date-sub" id="modal-sub">—</div>
+    </div>
+
+    <!-- Scrollable body -->
+    <div class="dm-body">
+      <div class="planned" id="modal-planned">—</div>
+
+      <div class="meal-section" data-meal="sang">
+        <h4>
+          <div class="dm-meal-icon sang">🌅</div>
+          <div class="dm-meal-title"><strong>Bữa sáng</strong><span class="dm-meal-meta" id="meta-sang">Chưa có món</span></div>
+          <button onclick="showAddForm('sang')">+ Thêm món</button>
+        </h4>
+        <div id="form-sang" class="add-form"></div>
+        <div id="list-sang"></div>
+      </div>
+      <div class="meal-section" data-meal="trua">
+        <h4>
+          <div class="dm-meal-icon trua">☀</div>
+          <div class="dm-meal-title"><strong>Bữa trưa</strong><span class="dm-meal-meta" id="meta-trua">Chưa có món</span></div>
+          <button onclick="showAddForm('trua')">+ Thêm món</button>
+        </h4>
+        <div id="form-trua" class="add-form"></div>
+        <div id="list-trua"></div>
+      </div>
+      <div class="meal-section" data-meal="toi">
+        <h4>
+          <div class="dm-meal-icon toi">🌙</div>
+          <div class="dm-meal-title"><strong>Bữa tối</strong><span class="dm-meal-meta" id="meta-toi">Chưa có món</span></div>
+          <button onclick="showAddForm('toi')">+ Thêm món</button>
+        </h4>
+        <div id="form-toi" class="add-form"></div>
+        <div id="list-toi"></div>
+      </div>
+      <div class="meal-section" data-meal="snack">
+        <h4>
+          <div class="dm-meal-icon snack">🍎</div>
+          <div class="dm-meal-title"><strong>Snack</strong><span class="dm-meal-meta" id="meta-snack">Chưa có món</span></div>
+          <button onclick="showAddForm('snack')">+ Thêm món</button>
+        </h4>
+        <div id="form-snack" class="add-form"></div>
+        <div id="list-snack"></div>
+      </div>
+      <div class="meal-section" data-meal="ex">
+        <h4>
+          <div class="dm-meal-icon ex">🏃</div>
+          <div class="dm-meal-title"><strong>Tập luyện</strong><span class="dm-meal-meta" id="meta-ex">Chưa có bài tập</span></div>
+          <button onclick="showExForm()">+ Thêm bài tập</button>
+        </h4>
+        <div id="form-ex" class="add-form"></div>
+        <div id="list-ex"></div>
+      </div>
+
+      <div class="dm-weight-card">
+        <div class="dm-meal-icon weight">⚖</div>
+        <div class="dm-weight-body">
+          <label>Cân nặng hôm nay</label>
+          <div class="weight-input">
+            <input type="number" id="modal-weight" step="0.1" placeholder="—">
+            <button onclick="logWeightModal()">💾 Lưu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky footer -->
+    <div class="dm-foot">
+      <div class="dm-cal-summary">
+        <div class="dm-cal-num">
+          <span>Net</span><strong id="t-net">0</strong><small>kcal</small>
+        </div>
+        <div class="dm-cal-bar-wrap">
+          <div class="dm-cal-bar" id="dm-cal-bar" style="width:0%"></div>
+        </div>
+        <div class="dm-cal-target" id="dm-cal-target">/ — TDEE</div>
+      </div>
+      <div class="dm-foot-pills">
+        <span class="dm-pill in"><i>🍽</i>Nạp <strong id="t-in">0</strong></span>
+        <span class="dm-pill out"><i>🔥</i>Đốt <strong id="t-out">0</strong></span>
+        <span class="dm-pill pro"><i>P</i><strong id="t-pro">0g</strong></span>
+        <span class="dm-pill carb"><i>C</i><strong id="t-carb">0g</strong></span>
+        <span class="dm-pill fat"><i>F</i><strong id="t-fat">0g</strong></span>
+        <span class="dm-pill fiber"><i>♦</i><strong id="t-fiber">0g</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Menu plan edit modal -->
+<div class="modal-bg" id="menu-edit-modal" onclick="if(event.target===this) closeMenuEditModal()">
+  <div class="modal" style="max-width:480px;">
+    <div class="date-head">
+      <h2>✏️ Chỉnh sửa món gợi ý</h2>
+    </div>
+    <input type="hidden" id="me-id">
+    <div class="me-form">
+      <label class="me-row">
+        <span>Tên món</span>
+        <input type="text" id="me-name" maxlength="200">
+      </label>
+      <label class="me-row">
+        <span>Khối lượng (g)</span>
+        <input type="number" id="me-grams" step="1" min="0">
+      </label>
+      <div class="me-row me-grid-3">
+        <label><span>Calo</span><input type="number" id="me-cal" step="1" min="0"></label>
+        <label><span>Protein (g)</span><input type="number" id="me-protein" step="0.1" min="0"></label>
+        <label><span>Carb (g)</span><input type="number" id="me-carb" step="0.1" min="0"></label>
+        <label><span>Fat (g)</span><input type="number" id="me-fat" step="0.1" min="0"></label>
+      </div>
+      <label class="me-row">
+        <span>Lý do (giải thích lựa chọn)</span>
+        <textarea id="me-reason" rows="2" maxlength="300"></textarea>
+      </label>
+    </div>
+    <div class="me-actions">
+      <button class="btn-secondary" onclick="closeMenuEditModal()">Hủy</button>
+      <button class="btn-primary" id="me-save-btn" onclick="saveMenuEdit()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
